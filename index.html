@@ -21,8 +21,9 @@
       background: linear-gradient(180deg, var(--bg), #d92b88);
       min-height: 100vh;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column; /* stack machine and footer vertically */
+      align-items: center;    /* center horizontally */
+      justify-content: center; /* center vertically */
       padding: 24px;
       color: #0f172a;
     }
@@ -37,6 +38,7 @@
       grid-template-columns: 1fr 360px;
       gap: 20px;
       padding: 20px;
+      margin-bottom: 14px; /* space between machine and footer */
     }
 
     .items {
@@ -228,6 +230,50 @@
       text-align: right;
     }
 
+    /* Copyright footer: Elle Woods pink + sparkles */
+    .copyright {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 13px;
+      color: #fff;
+      background: linear-gradient(90deg, rgba(255,182,193,0.12), rgba(255,105,180,0.18));
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(217,43,136,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      backdrop-filter: blur(6px);
+    }
+    .copyright .name {
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 6px rgba(255,255,255,0.15);
+    }
+    .copyright .sparkle {
+      color: #fff9f9;
+      text-shadow: 0 0 8px #ffd6e8, 0 0 12px #ff69b4;
+    }
+
+    .site-footer {
+      max-width: 920px;
+      margin: 14px auto 0 auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+    .site-footer .side-note {
+      align-self: center; /* center the small note under the machine */
+      color: rgba(15,23,42,0.6);
+      background: rgba(255,255,255,0.8);
+      padding: 6px 10px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(12,20,30,0.04);
+    }
+
     @media (max-width: 860px) {
       .machine {
         grid-template-columns: 1fr;
@@ -274,9 +320,16 @@
         <div class="small">Log</div>
         <div class="log" id="log"></div>
       </div>
-
-      <footer>Running on OnlineGDB 💡</footer>
     </aside>
+  </div>
+  <!-- Consolidated site footer placed under the vending machine -->
+  <div class="site-footer">
+    <div class="side-note small">Running on OnlineGDB 💡</div>
+    <div class="copyright" aria-hidden="false">
+      <span class="sparkle">✨</span>
+      <span>© <span class="name">s24113313 — Gassa Elizabeth S. Mirasol</span> <span id="currentYear">2025</span></span>
+      <span class="sparkle">💖</span>
+    </div>
   </div>
 
   <script>
