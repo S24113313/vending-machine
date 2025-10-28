@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vending Machine</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+
+    :root {
+      --bg: #f3f6fb;
+      --card: #fff;
+      --accent: #ff69b4;
+      --muted: #6b7280;
+      --success: #16a34a;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, var(--bg), #d92b88);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #0f172a;
+    }
+
+    .machine {
+      width: 920px;
+      max-width: 95vw;
+      background: linear-gradient(180deg, #ffd6e8, #de6488);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(9, 30, 66, 0.12);
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .items {
+      padding: 16px;
+    }
+
+    .girly-heading {
+      font-family: 'Pacifico', cursive;
+      font-size: 24px;
+      color: #ff69b4;
+      text-shadow: 1px 1px 2px #fff;
+      margin-bottom: 16px;
+      position: relative;
+      display: inline-block;
+      animation: glitter 2s infinite;
+    }
+
+    @keyframes glitter {
+      0%, 100% { text-shadow: 1px 1px 2px #fff, 0 0 10px #ff69b4; }
+      50% { text-shadow: 2px 2px 4px #fff, 0 0 20px #ffb6c1; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .item {
+      background: rgba(255, 230, 239, 0.8);
+      backdrop-filter: blur(8px);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 4px 12px rgba(12, 20, 30, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .item.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(12, 20, 30, 0.08);
+    }
+
+    .item .emoji {
+      font-size: 34px;
+      animation: sparkle 3s infinite;
+    }
+
+    @keyframes sparkle {
+      0%, 100% { text-shadow: 0 0 2px #fff, 0 0 5px #ff69b4; }
+      50% { text-shadow: 0 0 5px #fff, 0 0 15px #ffb6c1, 0 0 10px #ff69b4; }
+    }
+
+    .item .name {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .item .price {
+      color: #0a0800;
+      font-size: 13px;
+    }
+
+    .item .stock {
+      font-size: 12px;
+      color: #0a0800;
+    }
+
+    .controls {
+      padding: 16px;
+      border-left: 1px dashed rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .display {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(12, 20, 30, 0.08);
+    }
+
+    .display .balance {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .display .status {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .coins {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coins button {
+      background: var(--card);
+      border: 1px solid #e6eefc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(12, 20, 30, 0.03);
+    }
+
+    .selected {
+      padding: 10px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(12, 20, 30, 0.05);
+    }
+
+    .selected h3 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+    }
+
+    .selected .meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .secondary {
+      background: #fff;
+      border: 1px solid #dbe7ff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .log {
+      height: 120px;
+      overflow: auto;
+      background: #fbfdff;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 13px;
+      color: #0f172a;
+      border: 1px solid #eef6ff;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    footer {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    @media (max-width: 860px) {
+      .machine {
+        grid-template-columns: 1fr;
+      }
+      .controls {
+        border-left: none;
+        border-top: 1px dashed rgba(15, 23, 42, 0.06);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="machine" aria-live="polite">
+    <section class="items" aria-label="Vending items">
+      <h2 class="girly-heading">Which Treat is Calling You? ✨💖</h2>
+      <div class="grid" id="itemsGrid"></div>
+    </section>
+
+    <aside class="controls" aria-label="Controls">
+      <div class="display" role="status">
+        <div>
+          <div class="small">Current balance</div>
+          <div class="balance" id="balanceDisplay">$0.00</div>
+        </div>
+        <div class="status" id="status">Select an item to see details.</div>
+      </div>
+
+      <div class="selected" id="selectedBox">
+        <h3 id="selName">No item selected</h3>
+        <div class="meta" id="selMeta">Price • Stock</div>
+      </div>
+
+      <div>
+        <div class="small">Insert money</div>
+        <div class="coins" id="coins"></div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="buyBtn" disabled>Buy</button>
+        <button class="secondary" id="refundBtn">Refund</button>
+      </div>
+
+      <div>
+        <div class="small">Log</div>
+        <div class="log" id="log"></div>
+      </div>
+
+      <footer>Running on OnlineGDB 💡</footer>
+    </aside>
+  </div>
+
+  <script>
+    const items = [
+      { id: "A1", name: "Bubble", emoji: "🫧", price: 50, stock: 100 },
+      { id: "A2", name: "Flower", emoji: "🌸", price: 20, stock: 100 },
+      { id: "A3", name: "Ribbon", emoji: "🎀", price: 15, stock: 100 },
+      { id: "B1", name: "Sparkle", emoji: "💨", price: 20, stock: 100 },
+      { id: "B2", name: "Bread", emoji: "🍥", price: 23, stock: 100 },
+      { id: "B3", name: "Mushroom", emoji: "🍄", price: 5, stock: 100 },
+      { id: "C1", name: "Teddy Bear", emoji: "🧸", price: 25, stock: 100 },
+      { id: "C2", name: "Strawberry", emoji: "🍓", price: 10, stock: 100 },
+      { id: "C3", name: "Honey", emoji: "🍯", price: 70, stock: 100 }
+    ];
+
+    const denominations = [100, 500, 1000];
+    let balance = 0;
+    let selectedId = null;
+
+    const itemsGrid = document.getElementById("itemsGrid");
+    const balanceDisplay = document.getElementById("balanceDisplay");
+    const status = document.getElementById("status");
+    const selName = document.getElementById("selName");
+    const selMeta = document.getElementById("selMeta");
+    const coinsDiv = document.getElementById("coins");
+    const buyBtn = document.getElementById("buyBtn");
+    const refundBtn = document.getElementById("refundBtn");
+    const logBox = document.getElementById("log");
+
+    const money = n => "NTD" + n.toFixed(2);
+    const findItem = id => items.find(it => it.id === id);
+
+    function renderItems() {
+      itemsGrid.innerHTML = "";
+      for (const it of items) {
+        const el = document.createElement("div");
+        el.className = "item" + (it.stock <= 0 ? " disabled" : "");
+        el.setAttribute("data-id", it.id);
+        el.innerHTML = `
+          <div class="emoji">${it.emoji}</div>
+          <div class="name">${it.name}</div>
+          <div class="price">${money(it.price)}</div>
+          <div class="stock small">${it.id} • Stock: ${it.stock}</div>
+        `;
+        el.addEventListener("click", () => selectItem(it.id));
+        itemsGrid.appendChild(el);
+      }
+    }
+
+    function renderCoins() {
+      coinsDiv.innerHTML = "";
+      denominations.forEach(d => {
+        const btn = document.createElement("button");
+        btn.textContent = money(d);
+        btn.addEventListener("click", () => insertMoney(d));
+        coinsDiv.appendChild(btn);
+      });
+    }
+
+    function updateBalanceDisplay() {
+      balanceDisplay.textContent = money(balance);
+    }
+
+    function selectItem(id) {
+      const it = findItem(id);
+      selectedId = id;
+      selName.textContent = `${it.emoji} ${it.name} (${it.id})`;
+      selMeta.textContent = `Price: ${money(it.price)} • Stock: ${it.stock}`;
+      status.textContent = `Selected ${it.name}.`;
+      buyBtn.disabled = it.stock <= 0;
+    }
+
+    function insertMoney(amount) {
+      balance = +(balance + amount).toFixed(2);
+      updateBalanceDisplay();
+      log(`Inserted ${money(amount)} — Balance is ${money(balance)}.`);
+      if (selectedId) tryAutoEnableBuy();
+    }
+
+    function tryAutoEnableBuy() {
+      const it = findItem(selectedId);
+      if (!it) return;
+      buyBtn.disabled = balance < it.price || it.stock <= 0;
+    }
+
+    function buy() {
+      const it = findItem(selectedId);
+      if (!it) { status.textContent = "No item selected."; return; }
+      if (it.stock <= 0) { status.textContent = "Item out of stock."; buyBtn.disabled = true; renderItems(); return; }
+      if (balance < it.price) { status.textContent = `Not enough balance. Insert ${money(it.price - balance)} more.`; return; }
+      it.stock -= 1;
+      balance = +(balance - it.price).toFixed(2);
+      updateBalanceDisplay();
+      log(`Dispensed ${it.name} (${it.id}). Paid ${money(it.price)}.`);
+      status.textContent = `Enjoy your ${it.name}!`;
+      giveChangeIfAny();
+      renderItems();
+      selectItem(selectedId);
+    }
+
+    function giveChangeIfAny() {
+      if (balance <= 0) return;
+      const change = balance;
+      balance = 0;
+      updateBalanceDisplay();
+      log(`Returned change ${money(change)}.`);
+      status.textContent += ` Change returned: ${money(change)}.`;
+    }
+
+    function refund() {
+      if (balance <= 0) { status.textContent = "No balance to refund."; return; }
+      const amt = balance;
+      balance = 0;
+      updateBalanceDisplay();
+      log(`Refunded ${money(amt)}.`);
+      status.textContent = `Refunded ${money(amt)}.`;
+      tryAutoEnableBuy();
+    }
+
+    function log(text) {
+      const time = new Date().toLocaleTimeString();
+      logBox.insertAdjacentHTML("afterbegin", `<div><strong>[${time}]</strong> ${text}</div>`);
+    }
+
+    buyBtn.addEventListener("click", buy);
+    refundBtn.addEventListener("click", refund);
+
+    renderItems();
+    renderCoins();
+    updateBalanceDisplay();
+    log("Vending machine ready.");
+  </script>
+</body>
+</html>
